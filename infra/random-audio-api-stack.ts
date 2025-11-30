@@ -30,26 +30,13 @@ export class RandomAudioApiStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: RandomAudioApiStackProps) {
     super(scope, id, props);
 
-    // Get bucket name from props, context, or create a new bucket
-    const bucketName = props?.audioBucketName ?? this.node.tryGetContext('audioBucketName');
+    // Get bucket name from props, context, or use default
+    const bucketName = props?.audioBucketName ?? this.node.tryGetContext('audioBucketName') ?? 'animal-noises-s3-bucket';
     const s3Prefix = props?.s3Prefix ?? this.node.tryGetContext('s3Prefix') ?? '';
 
-    // Reference existing bucket or create placeholder for bucket name
-    let audioBucket: s3.IBucket | undefined;
-    let audioBucketArn: string;
-
-    if (bucketName) {
-      audioBucket = s3.Bucket.fromBucketName(this, 'AudioBucket', bucketName);
-      audioBucketArn = audioBucket.bucketArn;
-    } else {
-      // Create a new bucket if no bucket name is provided
-      const newBucket = new s3.Bucket(this, 'AudioBucket', {
-        removalPolicy: cdk.RemovalPolicy.RETAIN,
-        blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
-      });
-      audioBucket = newBucket;
-      audioBucketArn = newBucket.bucketArn;
-    }
+    // Reference the existing bucket
+    const audioBucket = s3.Bucket.fromBucketName(this, 'AudioBucket', bucketName);
+    const audioBucketArn = audioBucket.bucketArn;
 
     // Create IAM role for Lambda with least privilege access (Requirement 4.1)
     const lambdaRole = new iam.Role(this, 'RandomAudioLambdaRole', {
@@ -84,7 +71,7 @@ export class RandomAudioApiStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(10),
       description: 'Randomly selects an audio file from S3 bucket',
       environment: {
-        S3_BUCKET_NAME: audioBucket?.bucketName ?? '',
+        S3_BUCKET_NAME: audioBucket.bucketName,
         S3_PREFIX: s3Prefix,
       },
     });
@@ -130,11 +117,9 @@ export class RandomAudioApiStack extends cdk.Stack {
       description: 'Lambda function ARN',
     });
 
-    if (audioBucket) {
-      new cdk.CfnOutput(this, 'AudioBucketName', {
-        value: audioBucket.bucketName,
-        description: 'S3 bucket name for audio files',
-      });
-    }
+    new cdk.CfnOutput(this, 'AudioBucketName', {
+      value: audioBucket.bucketName,
+      description: 'S3 bucket name for audio files',
+    });
   }
 }

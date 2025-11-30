@@ -1,22 +1,6 @@
 {
  "Description": "Random Audio API - API Gateway + Lambda for random audio file selection from S3",
  "Resources": {
-  "AudioBucket96BEECBA": {
-   "Type": "AWS::S3::Bucket",
-   "Properties": {
-    "PublicAccessBlockConfiguration": {
-     "BlockPublicAcls": true,
-     "BlockPublicPolicy": true,
-     "IgnorePublicAcls": true,
-     "RestrictPublicBuckets": true
-    }
-   },
-   "UpdateReplacePolicy": "Retain",
-   "DeletionPolicy": "Retain",
-   "Metadata": {
-    "aws:cdk:path": "RandomAudioApiStack/AudioBucket/Resource"
-   }
-  },
   "RandomAudioLambdaRoleC964C594": {
    "Type": "AWS::IAM::Role",
    "Properties": {
@@ -61,9 +45,15 @@
        "Action": "s3:ListBucket",
        "Effect": "Allow",
        "Resource": {
-        "Fn::GetAtt": [
-         "AudioBucket96BEECBA",
-         "Arn"
+        "Fn::Join": [
+         "",
+         [
+          "arn:",
+          {
+           "Ref": "AWS::Partition"
+          },
+          ":s3:::animal-noises-s3-bucket"
+         ]
         ]
        }
       },
@@ -74,13 +64,11 @@
         "Fn::Join": [
          "",
          [
+          "arn:",
           {
-           "Fn::GetAtt": [
-            "AudioBucket96BEECBA",
-            "Arn"
-           ]
+           "Ref": "AWS::Partition"
           },
-          "/*"
+          ":s3:::animal-noises-s3-bucket/*"
          ]
         ]
        }
@@ -109,9 +97,7 @@
     "Description": "Randomly selects an audio file from S3 bucket",
     "Environment": {
      "Variables": {
-      "S3_BUCKET_NAME": {
-       "Ref": "AudioBucket96BEECBA"
-      },
+      "S3_BUCKET_NAME": "animal-noises-s3-bucket",
       "S3_PREFIX": ""
      }
     },
@@ -516,7 +502,7 @@
   "CDKMetadata": {
    "Type": "AWS::CDK::Metadata",
    "Properties": {
-    "Analytics": "v2:deflate64:H4sIAAAAAAAA/02O0W6DMAxFv6XvISuwH6Cb9jatoh9QucFjLpAg7AyhiH+fEpjap3vsa/neQhflUR8PMHNmmi7r6abDRcB0Cma+Bi51OHnToai3b7vTJidgXBXBoEPteox+0rPrySxx3GhVPQy3BnT48NYIORu9Zz7jNBAzObsqLq/AjMK6iqJgpBYEZ1h0qJGlGiklPbAyxnkr6h3H3i0D2lT1aboItKneBjWy85PB2F99ovy4Jpo7/bt7SOJ1faxTq/iIbBtvvryMXlZlXYP6zi+/xavOc50f7kyUTd4KDajrTf8AcDDcMG4BAAA="
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/02OUW6DQAxEz5L/xU2gFyCt+lc1IgeInMWlDrCLsLcIIe5e7ZIq+Zpnj+WZHPJiD/sdTpLZus06vsJyVrStwUkuixRwDLYlPaKQYexhqXxH5u3bJT35ju0cx41W02F/rRGWj+CssnfRe+YTjT2LsHerkeKCIqQCZRSDAzeoNOEMS0Wi5cAp6YGltT44Ne80dH7uyWncPk1nxSbV26Ai8WG0lOp/kv74Opp3+nfvIYnX9bFOreIjdk28+Qo6BF2N8zXBTV5+81c4HOCwuwlzNgan3BNUm/4BZcNA/FsBAAA="
    },
    "Metadata": {
     "aws:cdk:path": "RandomAudioApiStack/CDKMetadata/Default"
@@ -603,9 +589,7 @@
   },
   "AudioBucketName": {
    "Description": "S3 bucket name for audio files",
-   "Value": {
-    "Ref": "AudioBucket96BEECBA"
-   }
+   "Value": "animal-noises-s3-bucket"
   }
  },
  "Parameters": {
