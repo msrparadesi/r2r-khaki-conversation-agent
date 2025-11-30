@@ -1,0 +1,645 @@
+{
+ "Description": "Random Audio API - API Gateway + Lambda for random audio file selection from S3",
+ "Resources": {
+  "AudioBucket96BEECBA": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    }
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/AudioBucket/Resource"
+   }
+  },
+  "RandomAudioLambdaRoleC964C594": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Description": "Execution role for Random Audio Lambda function",
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioLambdaRole/Resource"
+   }
+  },
+  "RandomAudioLambdaRoleDefaultPolicy18BC9E9B": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "s3:ListBucket",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AudioBucket96BEECBA",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": "s3:GetObject",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          {
+           "Fn::GetAtt": [
+            "AudioBucket96BEECBA",
+            "Arn"
+           ]
+          },
+          "/*"
+         ]
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "RandomAudioLambdaRoleDefaultPolicy18BC9E9B",
+    "Roles": [
+     {
+      "Ref": "RandomAudioLambdaRoleC964C594"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioLambdaRole/DefaultPolicy/Resource"
+   }
+  },
+  "RandomAudioFunction6E9285F6": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-861783326404-us-east-1",
+     "S3Key": "634bca4c5c4dc5c7b541f789eed713756f29d97f3355dbe2e85b49b3759ca40f.zip"
+    },
+    "Description": "Randomly selects an audio file from S3 bucket",
+    "Environment": {
+     "Variables": {
+      "S3_BUCKET_NAME": {
+       "Ref": "AudioBucket96BEECBA"
+      },
+      "S3_PREFIX": ""
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "RandomAudioLambdaRoleC964C594",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs20.x",
+    "Timeout": 10
+   },
+   "DependsOn": [
+    "RandomAudioLambdaRoleDefaultPolicy18BC9E9B",
+    "RandomAudioLambdaRoleC964C594"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioFunction/Resource",
+    "aws:asset:path": "asset.634bca4c5c4dc5c7b541f789eed713756f29d97f3355dbe2e85b49b3759ca40f",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "RandomAudioApiA027CF3B": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "Description": "API for randomly selecting audio files from S3",
+    "Name": "Random Audio API"
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Resource"
+   }
+  },
+  "RandomAudioApiCloudWatchRole59060FAD": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "apigateway.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+       ]
+      ]
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/CloudWatchRole/Resource"
+   }
+  },
+  "RandomAudioApiAccountA7038E4F": {
+   "Type": "AWS::ApiGateway::Account",
+   "Properties": {
+    "CloudWatchRoleArn": {
+     "Fn::GetAtt": [
+      "RandomAudioApiCloudWatchRole59060FAD",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "RandomAudioApiA027CF3B"
+   ],
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Account"
+   }
+  },
+  "RandomAudioApiDeploymentF513FBA61217bdcd1db1a11142a5198dfb7affbb": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "API for randomly selecting audio files from S3",
+    "RestApiId": {
+     "Ref": "RandomAudioApiA027CF3B"
+    }
+   },
+   "DependsOn": [
+    "RandomAudioApiaudioOPTIONSACA10759",
+    "RandomAudioApiaudiorandomGET94E26A2B",
+    "RandomAudioApiaudiorandomOPTIONS886690AB",
+    "RandomAudioApiaudiorandom60AE8549",
+    "RandomAudioApiaudioEBAB9BCB",
+    "RandomAudioApiOPTIONS8C17FB09"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Deployment/Resource",
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "RandomAudioApiDeploymentStageprod5A30A354": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "RandomAudioApiDeploymentF513FBA61217bdcd1db1a11142a5198dfb7affbb"
+    },
+    "RestApiId": {
+     "Ref": "RandomAudioApiA027CF3B"
+    },
+    "StageName": "prod"
+   },
+   "DependsOn": [
+    "RandomAudioApiAccountA7038E4F"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/DeploymentStage.prod/Resource"
+   }
+  },
+  "RandomAudioApiOPTIONS8C17FB09": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'GET,OPTIONS'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Fn::GetAtt": [
+      "RandomAudioApiA027CF3B",
+      "RootResourceId"
+     ]
+    },
+    "RestApiId": {
+     "Ref": "RandomAudioApiA027CF3B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Default/OPTIONS/Resource"
+   }
+  },
+  "RandomAudioApiaudioEBAB9BCB": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "RandomAudioApiA027CF3B",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "audio",
+    "RestApiId": {
+     "Ref": "RandomAudioApiA027CF3B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Default/audio/Resource"
+   }
+  },
+  "RandomAudioApiaudioOPTIONSACA10759": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'GET,OPTIONS'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "RandomAudioApiaudioEBAB9BCB"
+    },
+    "RestApiId": {
+     "Ref": "RandomAudioApiA027CF3B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Default/audio/OPTIONS/Resource"
+   }
+  },
+  "RandomAudioApiaudiorandom60AE8549": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "RandomAudioApiaudioEBAB9BCB"
+    },
+    "PathPart": "random",
+    "RestApiId": {
+     "Ref": "RandomAudioApiA027CF3B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Default/audio/random/Resource"
+   }
+  },
+  "RandomAudioApiaudiorandomOPTIONS886690AB": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'GET,OPTIONS'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "RandomAudioApiaudiorandom60AE8549"
+    },
+    "RestApiId": {
+     "Ref": "RandomAudioApiA027CF3B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Default/audio/random/OPTIONS/Resource"
+   }
+  },
+  "RandomAudioApiaudiorandomGETApiPermissionRandomAudioApiStackRandomAudioApiDD702DE6GETaudiorandom3C816ED9": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "RandomAudioFunction6E9285F6",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:861783326404:",
+       {
+        "Ref": "RandomAudioApiA027CF3B"
+       },
+       "/",
+       {
+        "Ref": "RandomAudioApiDeploymentStageprod5A30A354"
+       },
+       "/GET/audio/random"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Default/audio/random/GET/ApiPermission.RandomAudioApiStackRandomAudioApiDD702DE6.GET..audio.random"
+   }
+  },
+  "RandomAudioApiaudiorandomGETApiPermissionTestRandomAudioApiStackRandomAudioApiDD702DE6GETaudiorandomCF0B8E4D": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "RandomAudioFunction6E9285F6",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:861783326404:",
+       {
+        "Ref": "RandomAudioApiA027CF3B"
+       },
+       "/test-invoke-stage/GET/audio/random"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Default/audio/random/GET/ApiPermission.Test.RandomAudioApiStackRandomAudioApiDD702DE6.GET..audio.random"
+   }
+  },
+  "RandomAudioApiaudiorandomGET94E26A2B": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "RandomAudioFunction6E9285F6",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "RandomAudioApiaudiorandom60AE8549"
+    },
+    "RestApiId": {
+     "Ref": "RandomAudioApiA027CF3B"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/RandomAudioApi/Default/audio/random/GET/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/02O0W6DMAxFv6XvISuwH6Cb9jatoh9QucFjLpAg7AyhiH+fEpjap3vsa/neQhflUR8PMHNmmi7r6abDRcB0Cma+Bi51OHnToai3b7vTJidgXBXBoEPteox+0rPrySxx3GhVPQy3BnT48NYIORu9Zz7jNBAzObsqLq/AjMK6iqJgpBYEZ1h0qJGlGiklPbAyxnkr6h3H3i0D2lT1aboItKneBjWy85PB2F99ovy4Jpo7/bt7SOJ1faxTq/iIbBtvvryMXlZlXYP6zi+/xavOc50f7kyUTd4KDajrTf8AcDDcMG4BAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "RandomAudioApiStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "RandomAudioApiEndpoint235622BA": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "RandomAudioApiA027CF3B"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "RandomAudioApiDeploymentStageprod5A30A354"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "ApiEndpoint": {
+   "Description": "API Gateway endpoint URL",
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "RandomAudioApiA027CF3B"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "RandomAudioApiDeploymentStageprod5A30A354"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "RandomAudioEndpoint": {
+   "Description": "Random audio endpoint URL",
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "RandomAudioApiA027CF3B"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "RandomAudioApiDeploymentStageprod5A30A354"
+      },
+      "/audio/random"
+     ]
+    ]
+   }
+  },
+  "LambdaFunctionArn": {
+   "Description": "Lambda function ARN",
+   "Value": {
+    "Fn::GetAtt": [
+     "RandomAudioFunction6E9285F6",
+     "Arn"
+    ]
+   }
+  },
+  "AudioBucketName": {
+   "Description": "S3 bucket name for audio files",
+   "Value": {
+    "Ref": "AudioBucket96BEECBA"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

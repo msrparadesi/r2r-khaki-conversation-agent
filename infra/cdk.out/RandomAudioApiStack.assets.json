@@ -1,0 +1,36 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "634bca4c5c4dc5c7b541f789eed713756f29d97f3355dbe2e85b49b3759ca40f": {
+      "displayName": "RandomAudioFunction/Code",
+      "source": {
+        "path": "asset.634bca4c5c4dc5c7b541f789eed713756f29d97f3355dbe2e85b49b3759ca40f",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "861783326404-us-east-1-cc53c3e1": {
+          "bucketName": "cdk-hnb659fds-assets-861783326404-us-east-1",
+          "objectKey": "634bca4c5c4dc5c7b541f789eed713756f29d97f3355dbe2e85b49b3759ca40f.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::861783326404:role/cdk-hnb659fds-file-publishing-role-861783326404-us-east-1"
+        }
+      }
+    },
+    "4d9bd527152fed523903aafd460e4c82e03672ca9ebf5c593b98e0a338ff3cbe": {
+      "displayName": "RandomAudioApiStack Template",
+      "source": {
+        "path": "RandomAudioApiStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "861783326404-us-east-1-aeafcd93": {
+          "bucketName": "cdk-hnb659fds-assets-861783326404-us-east-1",
+          "objectKey": "4d9bd527152fed523903aafd460e4c82e03672ca9ebf5c593b98e0a338ff3cbe.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::861783326404:role/cdk-hnb659fds-file-publishing-role-861783326404-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
